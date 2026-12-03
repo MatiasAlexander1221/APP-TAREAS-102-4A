@@ -3,6 +3,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth import authenticate, login, logout
 from django.contrib import messages
 from django.core.exceptions import ValidationError
+from django.http import JsonResponse
 from django.utils import timezone
 
 from rest_framework.views import APIView
@@ -342,3 +343,229 @@ class DestinoDetalleApiView(APIView):
         destino = get_object_or_404(Destino, id=id)
         destino.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+# DOCUMENTACION OPENAPI / SWAGGER
+
+def openapi_schema_view(request):
+    schema = {
+        "openapi": "3.0.0",
+        "info": {
+            "title": "BirdRoad API",
+            "version": "1.0.0",
+            "description": "Documentación OpenAPI/Swagger para autenticación JWT, sesiones y CRUD de destinos en BirdRoad.",
+        },
+        "components": {
+            "securitySchemes": {
+                "BearerAuth": {
+                    "type": "http",
+                    "scheme": "bearer",
+                    "bearerFormat": "JWT",
+                }
+            },
+            "schemas": {
+                "DestinoPayload": {
+                    "type": "object",
+                    "required": [
+                        "nombre",
+                        "ciudad_pais",
+                        "descripcion",
+                        "precio",
+                        "cupos_disponibles",
+                        "fecha_salida",
+                    ],
+                    "properties": {
+                        "nombre": {"type": "string", "example": "Valle del Elqui"},
+                        "ciudad_pais": {"type": "string", "example": "Vicuña, Chile"},
+                        "descripcion": {
+                            "type": "string",
+                            "example": "Tour astronómico y viñedos en el valle.",
+                        },
+                        "precio": {"type": "string", "example": "185000.00"},
+                        "cupos_disponibles": {"type": "integer", "example": 10},
+                        "fecha_salida": {
+                            "type": "string",
+                            "format": "date",
+                            "example": "2026-12-20",
+                        },
+                        "activo": {"type": "boolean", "example": True},
+                    },
+                }
+            },
+        },
+        "security": [{"BearerAuth": []}],
+        "paths": {
+            "/api/login/": {
+                "post": {
+                    "summary": "Obtener Access Token y Refresh Token",
+                    "security": [],
+                    "requestBody": {
+                        "required": True,
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": ["username", "password"],
+                                    "properties": {
+                                        "username": {
+                                            "type": "string",
+                                            "example": "usuarioxd",
+                                        },
+                                        "password": {
+                                            "type": "string",
+                                            "example": "tu_password",
+                                        },
+                                    },
+                                }
+                            }
+                        },
+                    },
+                    "responses": {
+                        "200": {"description": "Tokens generados y sesión registrada"},
+                        "400": {"description": "Faltan credenciales"},
+                        "401": {"description": "Credenciales inválidas"},
+                    },
+                }
+            },
+            "/api/token/refresh/": {
+                "post": {
+                    "summary": "Renovar Access Token con Refresh Token",
+                    "security": [],
+                    "requestBody": {
+                        "required": True,
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": ["refresh"],
+                                    "properties": {
+                                        "refresh": {"type": "string"},
+                                    },
+                                }
+                            }
+                        },
+                    },
+                    "responses": {
+                        "200": {"description": "Access token renovado"},
+                        "400": {"description": "Falta el campo refresh"},
+                        "401": {"description": "Refresh token inválido, expirado o revocado"},
+                    },
+                }
+            },
+            "/api/logout/": {
+                "post": {
+                    "summary": "Revocar sesión activa en base de datos",
+                    "requestBody": {
+                        "required": False,
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "jti_refresh": {"type": "string"},
+                                    },
+                                }
+                            }
+                        },
+                    },
+                    "responses": {
+                        "200": {"description": "Sesión revocada correctamente"},
+                        "401": {"description": "No autorizado"},
+                    },
+                }
+            },
+            "/api/destinos/": {
+                "get": {
+                    "summary": "Listar todos los destinos",
+                    "responses": {
+                        "200": {"description": "Lista JSON de destinos"},
+                        "401": {"description": "No autorizado"},
+                    },
+                },
+                "post": {
+                    "summary": "Crear un nuevo destino",
+                    "requestBody": {
+                        "required": True,
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/DestinoPayload"
+                                }
+                            }
+                        },
+                    },
+                    "responses": {
+                        "201": {"description": "Destino creado en MySQL"},
+                        "400": {"description": "Datos inválidos o campos faltantes"},
+                        "401": {"description": "No autorizado"},
+                    },
+                },
+            },
+            "/api/destinos/{id}/": {
+                "get": {
+                    "summary": "Consultar un destino por ID",
+                    "parameters": [
+                        {
+                            "name": "id",
+                            "in": "path",
+                            "required": True,
+                            "schema": {"type": "integer"},
+                        }
+                    ],
+                    "responses": {
+                        "200": {"description": "Detalle del destino"},
+                        "401": {"description": "No autorizado"},
+                        "404": {"description": "Destino no encontrado"},
+                    },
+                },
+                "put": {
+                    "summary": "Actualizar un destino existente por ID",
+                    "parameters": [
+                        {
+                            "name": "id",
+                            "in": "path",
+                            "required": True,
+                            "schema": {"type": "integer"},
+                        }
+                    ],
+                    "requestBody": {
+                        "required": True,
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/DestinoPayload"
+                                }
+                            }
+                        },
+                    },
+                    "responses": {
+                        "200": {"description": "Destino actualizado"},
+                        "400": {"description": "Datos inválidos o campos faltantes"},
+                        "401": {"description": "No autorizado"},
+                        "404": {"description": "Destino no encontrado"},
+                    },
+                },
+                "delete": {
+                    "summary": "Eliminar un destino existente por ID",
+                    "parameters": [
+                        {
+                            "name": "id",
+                            "in": "path",
+                            "required": True,
+                            "schema": {"type": "integer"},
+                        }
+                    ],
+                    "responses": {
+                        "204": {"description": "Destino eliminado sin contenido"},
+                        "401": {"description": "No autorizado"},
+                        "404": {"description": "Destino no encontrado"},
+                    },
+                },
+            },
+        },
+    }
+    return JsonResponse(schema)
+
+
+def swagger_ui_view(request):
+    return render(request, "tareasapp/swagger.html")
