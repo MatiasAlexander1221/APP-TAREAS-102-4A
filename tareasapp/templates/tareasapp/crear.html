@@ -2,109 +2,83 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <title>Crear tarea</title>
+    <title>BirdRoad — Crear destino</title>
+    <style>
+        body { font-family: "Segoe UI", Arial, sans-serif; background: #f1f5f9; padding: 28px; color: #0f172a; }
+        .card { max-width: 600px; margin: 0 auto; background: #fff; padding: 28px; border-radius: 12px; }
+        label { display: block; margin-top: 12px; font-weight: 600; }
+        input, textarea { width: 100%; padding: 10px; margin-top: 4px; border: 1px solid #cbd5e1; border-radius: 8px; box-sizing: border-box; }
+        .btn { margin-top: 18px; padding: 11px 18px; background: #0f766e; color: #fff; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; }
+        .back { display: inline-block; margin-top: 14px; color: #0284c7; text-decoration: none; }
+        #mensaje { margin-top: 12px; font-weight: 600; }
+    </style>
 </head>
 <body>
+    <main class="card">
+        <h1>Nuevo destino</h1>
+        <form id="formDestino">
+            <label for="nombre">Nombre</label>
+            <input type="text" id="nombre" required maxlength="120">
 
-    <h1>Crear nueva tarea</h1>
+            <label for="ciudad_pais">Ciudad / País</label>
+            <input type="text" id="ciudad_pais" required maxlength="120">
 
-    <form id="formTarea">
+            <label for="descripcion">Descripción</label>
+            <textarea id="descripcion" required></textarea>
 
-        <label for="titulo">Título:</label>
-        <br>
-        <input type="text" id="titulo" name="titulo" required>
+            <label for="precio">Precio</label>
+            <input type="number" id="precio" step="0.01" min="0.01" required>
 
-        <br><br>
+            <label for="cupos_disponibles">Cupos</label>
+            <input type="number" id="cupos_disponibles" min="0" value="10" required>
 
-        <label for="descripcion">Descripción:</label>
-        <br>
-        <textarea id="descripcion" name="descripcion" required></textarea>
+            <label for="fecha_salida">Fecha de salida</label>
+            <input type="date" id="fecha_salida" required>
 
-        <br><br>
+            <label><input type="checkbox" id="activo" checked> Activo</label>
 
-        <label>
-            <input type="checkbox" id="completada" name="completada">
-            Tarea completada
-        </label>
-
-        <br><br>
-
-        <button type="submit">
-            Guardar tarea
-        </button>
-
-    </form>
-
-    <p id="mensaje"></p>
-
-    <br>
-
-    <a href="/tareas/">Volver al inicio</a>
+            <button type="submit" class="btn">Guardar</button>
+        </form>
+        <p id="mensaje"></p>
+        <a href="/destinos/" class="back">Volver</a>
+    </main>
 
     <script>
-        const formulario = document.getElementById('formTarea');
-        const mensaje = document.getElementById('mensaje');
+        const form = document.getElementById('formDestino');
+        const msg = document.getElementById('mensaje');
 
-        formulario.addEventListener('submit', async function(event) {
+        form.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const token = localStorage.getItem('access_token');
+            if (!token) { window.location.href = '/'; return; }
 
-            // Evita el envío tradicional del formulario
-            event.preventDefault();
-
-            // Recupera el token obtenido durante el login
-            const token = sessionStorage.getItem('token');
-
-            if (!token) {
-                mensaje.textContent =
-                    'No hay sesión activa. Inicia sesión nuevamente.';
-                return;
-            }
-
-            // Captura los datos del formulario
-            const titulo = document.getElementById('titulo').value;
-            const descripcion = document.getElementById('descripcion').value;
-            const completada = document.getElementById('completada').checked;
-
-            // Construye el objeto que enviaremos a Django
-            const tarea = {
-                titulo: titulo,
-                descripcion: descripcion,
-                completada: completada
+            const payload = {
+                nombre: document.getElementById('nombre').value.trim(),
+                ciudad_pais: document.getElementById('ciudad_pais').value.trim(),
+                descripcion: document.getElementById('descripcion').value.trim(),
+                precio: document.getElementById('precio').value,
+                cupos_disponibles: parseInt(document.getElementById('cupos_disponibles').value, 10),
+                fecha_salida: document.getElementById('fecha_salida').value,
+                activo: document.getElementById('activo').checked
             };
 
             try {
-                const respuesta = await fetch('/api/tareas/', {
+                const resp = await fetch('/api/destinos/', {
                     method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Authorization': `Token ${token}`
-                    },
-                    body: JSON.stringify(tarea)
+                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                    body: JSON.stringify(payload)
                 });
-
-                const datos = await respuesta.json();
-
-                if (respuesta.ok) {
-                    mensaje.textContent = 'Tarea creada correctamente.';
-
-                    // Redirige a la página que lista las tareas
-                    window.location.href = '/tareas/';
-                } else if (respuesta.status === 401 ||
-                        respuesta.status === 403) {
-                    mensaje.textContent =
-                        'Tu sesión no es válida. Inicia sesión nuevamente.';
+                const data = await resp.json();
+                if (resp.status === 401) { window.location.href = '/'; return; }
+                if (resp.ok) {
+                    window.location.href = '/destinos/';
                 } else {
-                    mensaje.textContent =
-                        datos.error || 'No se pudo crear la tarea.';
+                    msg.textContent = data.error || resp.status;
                 }
-
-            } catch (error) {
-                mensaje.textContent =
-                    'Error de conexión con el servidor.';
-                console.error(error);
+            } catch (err) {
+                msg.textContent = '500';
             }
-
         });
     </script>
-
 </body>
 </html>

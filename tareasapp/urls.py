@@ -1,27 +1,19 @@
 from django.urls import path
 from . import views
 
-
 urlpatterns = [
-    #RUTA PAGINA DE LOGIN
-    path('', views.login_pagina, name= 'login_pagina'),
-    #RUTA TAREAS-POST LOGIN EXITOSO
-    path('tareas/', views.inicio, name='inicio'),
+    path("", views.login_pagina, name="login_pagina"),
+    path("logout/", views.logout_vista, name="logout_vista"),
+    path("destinos/", views.inicio, name="inicio"),
+    path("crear/", views.crear_destino, name="crear_destino"),
+    path("detalle/<int:id>/", views.detalle_destino, name="detalle_destino"),
+    path("editar/<int:id>/", views.editar_destino, name="editar_destino"),
+    path("eliminar/<int:id>/", views.eliminar_destino, name="eliminar_destino"),
 
-    path('crear/', views.crear_tarea, name= "crear_tarea"),
-    path('detalle/<int:id>/', views.detalle_tarea, name='detalle_tarea'),
-    path('editar/<int:id>/', views.editar_tarea, name='editar_tarea'), 
-    path('eliminar/<int:id>/', views.eliminar_tarea, name='eliminar_tarea'),
+    path("api/login/", views.LoginJwtApiView.as_view(), name="login_jwt_api"),
+    path("api/token/refresh/", views.RefreshJwtApiView.as_view(), name="refresh_jwt_api"),
+    path("api/logout/", views.LogoutJwtApiView.as_view(), name="logout_jwt_api"),
 
-    #API REST para autenticacion
-    path('api/login/', views.LoginApiView.as_view(), name='login_api'),
-
-    #API GET Listar Tareas
-
-    path('api/tareas/', views.TareasApiView.as_view(), name="api_tareas"),
-
-    #API Consultar, Actualizar, eliminar
-    path('api/tareas/<int:id>/', views.TareaDetalleApiView.as_view(), name="api_tarea_detalle"),
+    path("api/destinos/", views.DestinosApiView.as_view(), name="api_destinos"),
+    path("api/destinos/<int:id>/", views.DestinoDetalleApiView.as_view(), name="api_destino_detalle"),
 ]
-
-

@@ -1,196 +1,54 @@
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Eliminar tarea</title>
-
+    <title>BirdRoad — Eliminar</title>
     <style>
-        body {
-            font-family: Arial, sans-serif;
-            background-color: #f4f4f4;
-            margin: 0;
-            padding: 30px;
-        }
-
-        .contenedor {
-            max-width: 830px;
-            margin: 50px auto;
-            padding: 30px;
-            background-color: white;
-            border-radius: 10px;
-            text-align: center;
-        }
-
-        h1 {
-            color: #dc3545;
-        }
-
-        .datos {
-            margin: 25px 0;
-            padding: 20px;
-            background-color: #f8f9fa;
-            border-radius: 8px;
-            text-align: left;
-        }
-
-        .botones {
-            display: flex;
-            justify-content: center;
-            gap: 12px;
-            flex-wrap: wrap;
-            margin-top: 25px;
-        }
-
-        button, .volver {
-            padding: 12px 18px;
-            border: none;
-            border-radius: 5px;
-            font-size: 15px;
-            text-decoration: none;
-            cursor: pointer;
-            color: white;
-        }
-
-        .eliminar {
-            background-color: #dc3545;
-        }
-
-        .volver {
-            background-color: #333;
-        }
-
-        button:disabled {
-            opacity: 0.6;
-            cursor: not-allowed;
-        }
-
-        #mensaje {
-            margin-top: 20px;
-        }
+        body { font-family: "Segoe UI", Arial, sans-serif; background: #f1f5f9; padding: 28px; }
+        .card { max-width: 600px; margin: 40px auto; background: #fff; padding: 28px; border-radius: 12px; text-align: center; }
+        .btn { padding: 11px 18px; border: none; border-radius: 8px; color: #fff; cursor: pointer; text-decoration: none; display: inline-block; margin: 6px; }
+        .del { background: #dc2626; }
+        .cancel { background: #334155; }
     </style>
 </head>
-
 <body>
-    <main class="contenedor">
-        <h1>🗑️ Eliminar tarea</h1>
-
-        <p>¿Estás seguro de que deseas eliminar esta tarea?</p>
-
-        <div class="datos">
-            <p><strong>ID:</strong> <span id="tareaId">Cargando...</span></p>
-            <p><strong>Título:</strong> <span id="titulo"></span></p>
-            <p><strong>Descripción:</strong> <span id="descripcion"></span></p>
-            <p><strong>Estado:</strong> <span id="estado"></span></p>
-        </div>
-
-        <p>Esta acción no se puede deshacer.</p>
-
-        <div class="botones">
-            <button type="button" id="btnEliminar" class="eliminar" disabled>
-                Sí, eliminar tarea
-            </button>
-
-            <a href="/tareas/" class="volver">Cancelar y volver</a>
-        </div>
-
+    <main class="card">
+        <h1>Eliminar destino</h1>
+        <p id="info"></p>
+        <button id="btnEliminar" class="btn del" disabled>Eliminar</button>
+        <a href="/destinos/" class="btn cancel">Cancelar</a>
         <p id="mensaje"></p>
     </main>
-
     <script>
-        const token = sessionStorage.getItem('token');
-        const partesURL = window.location.pathname.split('/').filter(Boolean);
-        const tareaId = partesURL[partesURL.length - 1];
+        const token = localStorage.getItem('access_token');
+        const id = window.location.pathname.split('/').filter(Boolean).pop();
+        const btn = document.getElementById('btnEliminar');
+        const msg = document.getElementById('mensaje');
 
-        const btnEliminar = document.getElementById('btnEliminar');
-        const mensaje = document.getElementById('mensaje');
-
-        // Obtener los datos de la tarea mediante la API.
-        async function cargarTarea() {
-            if (!token) {
-                window.location.href = '/';
-                return;
-            }
-
-            try {
-                const respuesta = await fetch(`/api/tareas/${tareaId}/`, {
-                    method: 'GET',
-                    headers: {
-                        'Authorization': `Token ${token}`
-                    }
-                });
-
-                if (respuesta.status === 401 || respuesta.status === 403) {
-                    sessionStorage.removeItem('token');
-                    window.location.href = '/';
-                    return;
-                }
-
-                if (!respuesta.ok) {
-                    throw new Error('No se pudo cargar la tarea.');
-                }
-
-                const tarea = await respuesta.json();
-
-                document.getElementById('tareaId').textContent = tarea.id;
-                document.getElementById('titulo').textContent = tarea.titulo;
-                document.getElementById('descripcion').textContent = tarea.descripcion;
-                document.getElementById('estado').textContent =
-                    tarea.completada ? 'Completada' : 'Pendiente';
-
-                btnEliminar.disabled = false;
-
-            } catch (error) {
-                console.error(error);
-                mensaje.textContent = error.message;
-            }
+        async function cargar() {
+            if (!token) { window.location.href = '/'; return; }
+            const resp = await fetch(`/api/destinos/${id}/`, { headers: { 'Authorization': `Bearer ${token}` } });
+            if (resp.status === 401) { window.location.href = '/'; return; }
+            if (!resp.ok) { document.getElementById('info').textContent = resp.status; return; }
+            const d = await resp.json();
+            document.getElementById('info').textContent = `${d.nombre} (${d.ciudad_pais})`;
+            btn.disabled = false;
         }
 
-        // Eliminar la tarea mediante la API.
-        btnEliminar.addEventListener('click', async function() {
-            if (!token) {
-                window.location.href = '/';
-                return;
-            }
-
-            if (!confirm('¿Realmente deseas eliminar esta tarea?')) {
-                return;
-            }
-
-            btnEliminar.disabled = true;
-            mensaje.textContent = 'Eliminando tarea...';
-
-            try {
-                const respuesta = await fetch(`/api/tareas/${tareaId}/`, {
-                    method: 'DELETE',
-                    headers: {
-                        'Authorization': `Token ${token}`
-                    }
-                });
-
-                if (respuesta.status === 401 || respuesta.status === 403) {
-                    sessionStorage.removeItem('token');
-                    window.location.href = '/';
-                    return;
-                }
-
-                if (!respuesta.ok) {
-                    throw new Error(
-                        `No se pudo eliminar la tarea. HTTP ${respuesta.status}`
-                    );
-                }
-
-                window.location.href = '/tareas/';
-
-            } catch (error) {
-                console.error(error);
-                mensaje.textContent = error.message;
-                btnEliminar.disabled = false;
+        btn.addEventListener('click', async function() {
+            btn.disabled = true;
+            const resp = await fetch(`/api/destinos/${id}/`, {
+                method: 'DELETE',
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            if (resp.status === 204 || resp.ok) {
+                window.location.href = '/destinos/';
+            } else {
+                msg.textContent = resp.status;
+                btn.disabled = false;
             }
         });
-
-        cargarTarea();
+        cargar();
     </script>
 </body>
 </html>

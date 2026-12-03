@@ -1,20 +1,11 @@
-
 <!DOCTYPE html>
 <html lang="es">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Iniciar sesión</title>
-
+    <title>BirdRoad</title>
     <style>
-        /* ESTILOS GENERALES */
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
+        * { box-sizing: border-box; margin: 0; padding: 0; }
         body {
             min-height: 100vh;
             display: flex;
@@ -22,249 +13,123 @@
             align-items: center;
             padding: 20px;
             font-family: "Segoe UI", Arial, sans-serif;
-            color: #1e293b;
-
-            background: linear-gradient(
-                135deg,
-                #dbeafe 0%,
-                #eff6ff 50%,
-                #bfdbfe 100%
-            );
+            color: #0f172a;
+            background: linear-gradient(135deg, #0f766e 0%, #0284c7 60%, #bae6fd 100%);
         }
-
-        /* TARJETA DE INICIO DE SESIÓN */
-        .contenedor-login {
+        .card {
             width: 100%;
             max-width: 420px;
-            padding: 40px 35px;
-            background-color: #ffffff;
-            border: 1px solid rgba(255, 255, 255, 0.8);
-            border-radius: 20px;
-            box-shadow: 0 15px 40px rgba(37, 99, 235, 0.12);
+            padding: 36px 32px;
+            background: #ffffff;
+            border-radius: 18px;
+            box-shadow: 0 18px 40px rgba(15, 23, 42, 0.22);
         }
-
-        /* TÍTULO Y DESCRIPCIÓN */
-        h1 {
-            margin-bottom: 10px;
-            color: #1d4ed8;
-            font-size: 30px;
-            text-align: center;
-            letter-spacing: -0.5px;
+        .brand { text-align: center; font-size: 13px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: #0f766e; margin-bottom: 6px; }
+        h1 { text-align: center; font-size: 28px; color: #0f172a; margin-bottom: 8px; }
+        .sub { text-align: center; font-size: 14px; color: #475569; margin-bottom: 24px; }
+        form { display: flex; flex-direction: column; gap: 10px; }
+        label { font-size: 14px; font-weight: 600; color: #334155; margin-top: 6px; }
+        input[type="text"], input[type="password"] {
+            width: 100%; padding: 12px 14px; font-size: 15px;
+            border: 1px solid #cbd5e1; border-radius: 10px; background: #f8fafc;
         }
-
-        .subtitulo {
-            margin-bottom: 25px;
-            color: #64748b;
-            font-size: 14px;
-            line-height: 1.5;
-            text-align: center;
-        }
-
-        /* FORMULARIO */
-        form {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-
-        label {
-            margin-top: 8px;
-            color: #334155;
-            font-size: 14px;
-            font-weight: 600;
-        }
-
-        input {
-            width: 100%;
-            padding: 13px 15px;
-            font-family: inherit;
-            font-size: 15px;
-            color: #1e293b;
-            background-color: #f8fafc;
-            border: 1px solid #cbd5e1;
-            border-radius: 10px;
-            outline: none;
-
-            transition: border-color 0.2s,
-                        box-shadow 0.2s,
-                        background-color 0.2s;
-        }
-
-        input::placeholder {
-            color: #94a3b8;
-        }
-
-        input:hover {
-            border-color: #93c5fd;
-        }
-
-        input:focus {
-            background-color: #ffffff;
-            border-color: #3b82f6;
-            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.12);
-        }
-
-        /* BOTÓN */
+        input:focus { outline: none; border-color: #0284c7; background: #fff; box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15); }
+        .check-row { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 14px; color: #334155; }
         button {
-            width: 100%;
-            margin-top: 20px;
-            padding: 14px;
-            font-family: inherit;
-            font-size: 16px;
-            font-weight: 600;
-            color: #ffffff;
-            background: linear-gradient(135deg, #3b82f6, #2563eb);
-            border: none;
-            border-radius: 10px;
-            cursor: pointer;
-
-            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 16px; width: 100%; padding: 13px; font-size: 16px; font-weight: 600;
+            color: #fff; background: linear-gradient(135deg, #0f766e, #0284c7);
+            border: none; border-radius: 10px; cursor: pointer;
         }
-
-        button:hover {
-            background: linear-gradient(135deg, #2563eb, #1d4ed8);
-            box-shadow: 0 8px 18px rgba(37, 99, 235, 0.25);
-            transform: translateY(-2px);
-        }
-
-        button:active {
-            transform: translateY(0);
-        }
-
-        button:focus-visible {
-            outline: 3px solid #93c5fd;
-            outline-offset: 3px;
-        }
-
-        /* MENSAJES DE RESPUESTA */
-        #mensaje {
-            margin-top: 20px;
-            padding: 12px;
-            border-radius: 8px;
-            font-size: 14px;
-            text-align: center;
-            overflow-wrap: anywhere;
-        }
-
-        #mensaje:empty {
-            display: none;
-        }
-
-        #mensaje.exito {
-            color: #166534;
-            background-color: #dcfce7;
-            border: 1px solid #bbf7d0;
-        }
-
-        #mensaje.error {
-            color: #b91c1c;
-            background-color: #fee2e2;
-            border: 1px solid #fecaca;
-        }
-
-        /* DISEÑO PARA CELULARES */
-        @media (max-width: 480px) {
-            .contenedor-login {
-                padding: 30px 22px;
-                border-radius: 16px;
-            }
-
-            h1 {
-                font-size: 26px;
-            }
-        }
+        .msg { margin-top: 16px; padding: 11px; border-radius: 8px; font-size: 14px; text-align: center; }
+        .msg.error { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+        .msg.ok { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
     </style>
 </head>
-
 <body>
-
-    <div class="contenedor-login">
-
+    <main class="card">
+        <div class="brand">BirdRoad</div>
         <h1>Iniciar sesión</h1>
+        <p class="sub">Viajes, rutas y reservas</p>
 
-        <p class="subtitulo">
-            Ingresa tus credenciales para continuar.
-        </p>
+        {% if messages %}
+            {% for message in messages %}
+                <div class="msg {% if message.tags == 'error' %}error{% else %}ok{% endif %}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
 
-        <form id="formLogin">
+        <form id="formLogin" method="post" action="{% url 'login_pagina' %}">
+            {% csrf_token %}
+            <label for="username">Usuario</label>
+            <input type="text" id="username" name="username" required>
 
-            <label for="username">Usuario:</label>
-            <input
-                type="text"
-                id="username"
-                name="username"
-                placeholder="Ingresa tu usuario"
-                autocomplete="username"
-                required
-            >
+            <label for="password">Contraseña</label>
+            <input type="password" id="password" name="password" required>
 
-            <label for="password">Contraseña:</label>
-            <input
-                type="password"
-                id="password"
-                name="password"
-                placeholder="Ingresa tu contraseña"
-                autocomplete="current-password"
-                required
-            >
+            <label class="check-row">
+                <input type="checkbox" id="recordar_sesion" name="recordar_sesion" checked>
+                Mantener sesión
+            </label>
 
             <button type="submit">Ingresar</button>
-
         </form>
 
-        <p id="mensaje" role="status" aria-live="polite"></p>
-
-    </div>
+        <div id="mensaje" class="msg" style="display:none;"></div>
+    </main>
 
     <script>
-        const formulario = document.getElementById('formLogin');
-        const mensaje = document.getElementById('mensaje');
+        const formLogin = document.getElementById('formLogin');
+        const mensajeBox = document.getElementById('mensaje');
 
-        formulario.addEventListener('submit', async function(event) {
-            event.preventDefault();
+        function mostrarMensaje(texto, tipo) {
+            mensajeBox.textContent = texto;
+            mensajeBox.className = `msg ${tipo}`;
+            mensajeBox.style.display = 'block';
+        }
 
-            const username = document.getElementById('username').value;
+        formLogin.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const username = document.getElementById('username').value.trim();
             const password = document.getElementById('password').value;
-
-            mensaje.textContent = '';
-            mensaje.className = '';
+            const recordar = document.getElementById('recordar_sesion').checked;
 
             try {
-                const respuesta = await fetch('/api/login/', {
+                const jwtResp = await fetch('/api/login/', {
                     method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({
-                        username: username,
-                        password: password
-                    })
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'same-origin',
+                    body: JSON.stringify({ username, password })
                 });
+                const jwtData = await jwtResp.json();
 
-                const datos = await respuesta.json();
-
-                if (respuesta.ok) {
-                    sessionStorage.setItem('token', datos.token);
-
-                    mensaje.textContent = 'Inicio de sesión correcto';
-                    mensaje.className = 'exito';
-
-                    window.location.href = '/tareas/';
-                } else {
-                    mensaje.textContent =
-                        datos.error || 'Error al iniciar sesión';
-
-                    mensaje.className = 'error';
+                if (!jwtResp.ok) {
+                    mostrarMensaje(jwtData.error, 'error');
+                    return;
                 }
 
-            } catch (error) {
-                mensaje.textContent =
-                    'No se pudo conectar con el servidor. Intenta nuevamente.';
+                localStorage.setItem('access_token', jwtData.access);
+                localStorage.setItem('refresh_token', jwtData.refresh);
 
-                mensaje.className = 'error';
+                const formData = new FormData();
+                formData.append('csrfmiddlewaretoken', document.querySelector('[name=csrfmiddlewaretoken]').value);
+                formData.append('username', username);
+                formData.append('password', password);
+                if (recordar) formData.append('recordar_sesion', 'on');
+
+                const webResp = await fetch('/', {
+                    method: 'POST',
+                    body: formData,
+                    credentials: 'same-origin'
+                });
+
+                if (webResp.redirected) {
+                    window.location.href = webResp.url;
+                } else {
+                    window.location.href = '/destinos/';
+                }
+            } catch (err) {
+                mostrarMensaje('500', 'error');
             }
         });
     </script>
-
 </body>
 </html>

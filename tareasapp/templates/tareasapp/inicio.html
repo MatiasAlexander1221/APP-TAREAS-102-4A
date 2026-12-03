@@ -1,205 +1,279 @@
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>Mis Tareas</title>
-
+    <title>BirdRoad — Inicio</title>
     <style>
-        body {
-            font-family: Arial, sans-serif;
-            background-color: #f4f4f4;
-            margin: 0;
-            padding: 0;
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: "Segoe UI", Arial, sans-serif; background: #f1f5f9; color: #0f172a; padding: 24px; }
+        .wrap { max-width: 1020px; margin: 0 auto; }
+        header {
+            display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+            background: #fff; padding: 18px 24px; border-radius: 14px;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06); margin-bottom: 22px;
         }
+        .brand-box h1 { color: #0f766e; font-size: 26px; }
+        .brand-box span { font-size: 13px; color: #64748b; }
+        .nav-actions { display: flex; gap: 10px; align-items: center; }
+        .btn {
+            padding: 10px 18px; border-radius: 9px; text-decoration: none; font-weight: 600;
+            font-size: 14px; border: none; cursor: pointer; display: inline-block;
+        }
+        .btn-primary { background: #0284c7; color: #fff; }
+        .btn-accent { background: #0f766e; color: #fff; }
+        .btn-logout { background: #e2e8f0; color: #1e293b; }
 
-        .contenedor {
-            width: 80%;
-            margin: 40px auto;
+        .hero {
+            background: linear-gradient(135deg, #0f766e 0%, #0284c7 100%);
+            color: #fff; padding: 34px 30px; border-radius: 16px; margin-bottom: 26px;
+            box-shadow: 0 12px 28px rgba(2, 132, 199, 0.22);
         }
+        .hero h2 { font-size: 28px; margin-bottom: 10px; }
+        .hero p { font-size: 16px; line-height: 1.5; max-width: 720px; opacity: 0.95; margin-bottom: 20px; }
+        .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+        .btn-hero { background: #fff; color: #0f766e; font-weight: 700; }
+        .btn-hero-sec { background: rgba(255, 255, 255, 0.16); color: #fff; border: 1px solid rgba(255, 255, 255, 0.45); }
 
-        h1 {
-            text-align: center;
+        .section-title { font-size: 20px; color: #0f172a; margin-bottom: 14px; }
+        .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-bottom: 28px; }
+        .step-card, .rec-card, .card {
+            background: #fff; padding: 20px; border-radius: 14px;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
         }
+        .step-num {
+            display: inline-block; width: 28px; height: 28px; line-height: 28px; text-align: center;
+            border-radius: 50%; background: #e0f2fe; color: #0284c7; font-weight: 700; font-size: 14px; margin-bottom: 10px;
+        }
+        .step-card h3 { font-size: 16px; margin-bottom: 6px; }
+        .step-card p { font-size: 14px; color: #475569; line-height: 1.45; }
 
-        .acciones {
-            text-align: center;
-            margin-bottom: 30px;
-        }
+        .rec-card { display: flex; flex-direction: column; justify-content: space-between; border-top: 4px solid #0284c7; }
+        .rec-tag { font-size: 12px; font-weight: 700; text-transform: uppercase; color: #0f766e; margin-bottom: 4px; }
+        .rec-card h3 { font-size: 18px; margin-bottom: 6px; }
+        .rec-card p { font-size: 14px; color: #475569; margin-bottom: 14px; line-height: 1.45; }
+        .rec-footer { display: flex; justify-content: space-between; align-items: center; padding-top: 12px; border-top: 1px solid #f1f5f9; }
+        .price { font-size: 18px; font-weight: 700; color: #0f172a; }
+        .price small { font-size: 12px; font-weight: 400; color: #64748b; }
 
-        .boton {
-            display: inline-block;
-            padding: 10px 15px;
-            background-color: #333;
-            color: white;
-            text-decoration: none;
-            border-radius: 5px;
+        .card { margin-bottom: 14px; }
+        .card h3 { font-size: 19px; margin-bottom: 6px; }
+        .meta { font-size: 14px; color: #475569; margin: 8px 0; }
+        .links { margin-top: 12px; display: flex; gap: 14px; font-size: 14px; }
+        .links a { text-decoration: none; font-weight: 600; color: #0284c7; }
+        .empty-box {
+            background: #fff; border: 2px dashed #cbd5e1; border-radius: 14px;
+            padding: 28px; text-align: center; color: #475569; margin-bottom: 24px;
         }
-
-        .tarea {
-            background-color: white;
-            padding: 20px;
-            margin-bottom: 15px;
-            border-radius: 8px;
-        }
-
-        .tarea h2 {
-            margin-top: 0;
-        }
-
-        .botones {
-            margin-top: 15px;
-        }
-
-        .botones a {
-            margin-right: 10px;
-            text-decoration: none;
-        }
-
-        #mensaje {
-            text-align: center;
-            margin-bottom: 20px;
-        }
+        .empty-box p { margin-bottom: 14px; }
     </style>
 </head>
-
 <body>
+    <div class="wrap">
+        <header>
+            <div class="brand-box">
+                <h1>BirdRoad</h1>
+                <span>Conectado como <strong>{{ request.user.username }}</strong></span>
+            </div>
+            <div class="nav-actions">
+                <a href="{% url 'crear_destino' %}" class="btn btn-primary">+ Nuevo destino</a>
+                <a href="{% url 'logout_vista' %}" class="btn btn-logout" onclick="localStorage.clear();">Cerrar sesión</a>
+            </div>
+        </header>
 
-<div class="contenedor">
+        <section class="hero">
+            <h2>Planifica tu próxima ruta con BirdRoad</h2>
+            <p>
+                Bienvenido a tu plataforma de gestión de viajes, rutas y reservas. Administra destinos disponibles,
+                controla cupos y tarifas en tiempo real y prepara tu próxima escapada desde un solo lugar.
+            </p>
+            <div class="hero-actions">
+                <a href="{% url 'crear_destino' %}" class="btn btn-hero">Reservar o publicar viaje</a>
+                <a href="#recomendados" class="btn btn-hero-sec">Ver recomendaciones y precios</a>
+            </div>
+        </section>
 
-    <h1>📝 Mis Tareas</h1>
+        <h2 class="section-title">¿Cómo funciona BirdRoad?</h2>
+        <section class="grid-3">
+            <article class="step-card">
+                <span class="step-num">1</span>
+                <h3>Explora o registra destinos</h3>
+                <p>Revisa los paquetes activos en el catálogo o crea una nueva ruta indicando ciudad, fecha de salida y tarifa.</p>
+            </article>
+            <article class="step-card">
+                <span class="step-num">2</span>
+                <h3>Controla cupos y tarifas</h3>
+                <p>Actualiza precios, disponibilidad de asientos y estado de cada viaje mediante nuestra API protegida con JWT.</p>
+            </article>
+            <article class="step-card">
+                <span class="step-num">3</span>
+                <h3>Confirma tu próxima aventura</h3>
+                <p>Consulta el detalle completo de cada destino y gestiona tus reservas de forma rápida y segura.</p>
+            </article>
+        </section>
 
-    <div class="acciones">
-        <a href="{% url 'crear_tarea' %}" class="boton">
-            ➕ Nueva tarea
-        </a>
+        <h2 id="recomendados" class="section-title">Recomendaciones destacadas y tarifas referenciales</h2>
+        <section class="grid-3">
+            <article class="rec-card">
+                <div>
+                    <div class="rec-tag">Sur de Chile</div>
+                    <h3>Torres del Paine Express</h3>
+                    <p>4 días / 3 noches con excursiones guiadas a glaciares, miradores y traslados incluidos.</p>
+                </div>
+                <div class="rec-footer">
+                    <span class="price">$349.990 <small>/ persona</small></span>
+                    <button type="button" class="btn btn-accent" onclick="agregarRecomendado('Torres del Paine Express', 'Puerto Natales, Chile', '4 días / 3 noches con excursiones guiadas a glaciares y traslados incluidos.', '349990.00', 12)">Agregar</button>
+                </div>
+            </article>
+
+            <article class="rec-card">
+                <div>
+                    <div class="rec-tag">Norte y Desierto</div>
+                    <h3>San Pedro de Atacama</h3>
+                    <p>3 días / 2 noches visitando Valle de la Luna, Géiseres del Tatio y tour astronómico nocturno.</p>
+                </div>
+                <div class="rec-footer">
+                    <span class="price">$279.500 <small>/ persona</small></span>
+                    <button type="button" class="btn btn-accent" onclick="agregarRecomendado('San Pedro de Atacama', 'Antofagasta, Chile', '3 días / 2 noches con Valle de la Luna, Géiseres del Tatio y tour astronómico.', '279500.00', 15)">Agregar</button>
+                </div>
+            </article>
+
+            <article class="rec-card">
+                <div>
+                    <div class="rec-tag">Escapada Internacional</div>
+                    <h3>Ruta Bariloche y Lagos</h3>
+                    <p>5 días / 4 noches recorriendo Circuito Chico, Cerro Catedral y navegación por Isla Victoria.</p>
+                </div>
+                <div class="rec-footer">
+                    <span class="price">$420.000 <small>/ persona</small></span>
+                    <button type="button" class="btn btn-accent" onclick="agregarRecomendado('Ruta Bariloche y Lagos', 'Bariloche, Argentina', '5 días / 4 noches con Circuito Chico, Cerro Catedral y navegación por lagos.', '420000.00', 8)">Agregar</button>
+                </div>
+            </article>
+        </section>
+
+        <h2 class="section-title">Destinos disponibles en catálogo</h2>
+        <div id="mensaje"></div>
+        <div id="lista-destinos"></div>
     </div>
 
-    <p id="mensaje" role="status" aria-live="polite">
-        Cargando tareas...
-    </p>
+    <script>
+        const lista = document.getElementById('lista-destinos');
+        const mensaje = document.getElementById('mensaje');
 
-    <!-- Aquí JavaScript mostrará las tareas de la API -->
-    <div id="lista-tareas"></div>
-
-</div>
-
-<script>
-    const listaTareas = document.getElementById('lista-tareas');
-    const mensaje = document.getElementById('mensaje');
-
-    async function cargarTareas() {
-
-        // Recuperar el token guardado durante el login
-        const token = sessionStorage.getItem('token');
-
-        // Comprobar si existe un token
-        if (!token) {
-            mensaje.textContent = 'Debes iniciar sesión para ver tus tareas.';
-            window.location.href = '/';
-            return;
-        }
-
-        try {
-            // Consultar la API GET enviando el token
-            const respuesta = await fetch('/api/tareas/', {
-                method: 'GET',
-                headers: {
-                    'Authorization': `Token ${token}`
-                }
+        async function fetchConJwt(url, options = {}) {
+            let access = localStorage.getItem('access_token');
+            let resp = await fetch(url, {
+                ...options,
+                headers: { ...(options.headers || {}), 'Authorization': `Bearer ${access}` }
             });
 
-            // Si la autenticación falla, volver al login
-            if (respuesta.status === 401 || respuesta.status === 403) {
-                sessionStorage.removeItem('token');
+            if (resp.status === 401) {
+                const refresh = localStorage.getItem('refresh_token');
+                if (refresh) {
+                    const refResp = await fetch('/api/token/refresh/', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ refresh })
+                    });
+                    if (refResp.ok) {
+                        const refData = await refResp.json();
+                        localStorage.setItem('access_token', refData.access);
+                        if (refData.refresh) localStorage.setItem('refresh_token', refData.refresh);
+                        resp = await fetch(url, {
+                            ...options,
+                            headers: { ...(options.headers || {}), 'Authorization': `Bearer ${refData.access}` }
+                        });
+                    }
+                }
+            }
+            if (resp.status === 401) {
+                localStorage.clear();
+                window.location.href = '/';
+                return null;
+            }
+            return resp;
+        }
+
+        async function agregarRecomendado(nombre, ciudad_pais, descripcion, precio, cupos_disponibles) {
+            const salida = new Date();
+            salida.setDate(salida.getDate() + 15);
+            const fecha_salida = salida.toISOString().split('T')[0];
+
+            const resp = await fetchConJwt('/api/destinos/', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    nombre,
+                    ciudad_pais,
+                    descripcion,
+                    precio,
+                    cupos_disponibles,
+                    fecha_salida,
+                    activo: true
+                })
+            });
+            if (resp && resp.ok) {
+                cargarDestinos();
+            }
+        }
+
+        async function cargarDestinos() {
+            if (!localStorage.getItem('access_token')) {
                 window.location.href = '/';
                 return;
             }
+            try {
+                const resp = await fetchConJwt('/api/destinos/');
+                if (!resp) return;
+                if (!resp.ok) {
+                    mensaje.textContent = resp.status;
+                    return;
+                }
+                const destinos = await resp.json();
+                lista.replaceChildren();
+                mensaje.replaceChildren();
 
-            if (!respuesta.ok) {
-                mensaje.textContent = 'Error al consultar las tareas.';
-                return;
+                if (destinos.length === 0) {
+                    const empty = document.createElement('div');
+                    empty.className = 'empty-box';
+                    empty.innerHTML = `
+                        <p>Aún no hay destinos publicados en la base de datos. Agrega una recomendación arriba o crea tu primer viaje.</p>
+                        <a href="/crear/" class="btn btn-primary">+ Crear primer destino</a>
+                    `;
+                    mensaje.appendChild(empty);
+                    return;
+                }
+
+                destinos.forEach(d => {
+                    const card = document.createElement('article');
+                    card.className = 'card';
+
+                    const h3 = document.createElement('h3');
+                    h3.textContent = `${d.nombre} — ${d.ciudad_pais}`;
+
+                    const desc = document.createElement('p');
+                    desc.textContent = d.descripcion;
+
+                    const meta = document.createElement('p');
+                    meta.className = 'meta';
+                    meta.textContent = `Tarifa: $${d.precio} | Cupos disponibles: ${d.cupos_disponibles} | Salida: ${d.fecha_salida} | ${d.activo ? 'Activo' : 'Inactivo'}`;
+
+                    const links = document.createElement('div');
+                    links.className = 'links';
+                    links.innerHTML = `
+                        <a href="/detalle/${d.id}/">Ver detalle</a>
+                        <a href="/editar/${d.id}/">Editar</a>
+                        <a href="/eliminar/${d.id}/">Eliminar</a>
+                    `;
+
+                    card.append(h3, desc, meta, links);
+                    lista.appendChild(card);
+                });
+            } catch (e) {
+                mensaje.textContent = '500';
             }
-
-            // Convertir la respuesta JSON a un arreglo de JavaScript
-            const tareas = await respuesta.json();
-
-            // Limpiar el contenedor antes de mostrar los resultados
-            listaTareas.replaceChildren();
-
-            if (tareas.length === 0) {
-                mensaje.textContent = 'No existen tareas registradas.';
-                return;
-            }
-
-            mensaje.textContent = '';
-
-            // Crear una tarjeta para cada tarea recibida
-            tareas.forEach(tarea => {
-
-                const tarjeta = document.createElement('div');
-                tarjeta.className = 'tarea';
-
-                const titulo = document.createElement('h2');
-                titulo.textContent = tarea.titulo;
-
-                const descripcion = document.createElement('p');
-                descripcion.textContent = tarea.descripcion;
-
-                const estado = document.createElement('p');
-                const etiqueta = document.createElement('strong');
-
-                etiqueta.textContent = 'Estado: ';
-                estado.appendChild(etiqueta);
-                estado.append(
-                    tarea.completada
-                        ? 'Completada ✅'
-                        : 'Pendiente ⏳'
-                );
-
-                const botones = document.createElement('div');
-                botones.className = 'botones';
-
-                const enlaceDetalle = document.createElement('a');
-                enlaceDetalle.href = `/detalle/${tarea.id}/`;
-                enlaceDetalle.textContent = '👁️ Ver';
-
-                const enlaceEditar = document.createElement('a');
-                enlaceEditar.href = `/editar/${tarea.id}/`;
-                enlaceEditar.textContent = '✏️ Editar';
-
-                const enlaceEliminar = document.createElement('a');
-                enlaceEliminar.href = `/eliminar/${tarea.id}/`;
-                enlaceEliminar.textContent = '🗑️ Eliminar';
-
-                botones.append(
-                    enlaceDetalle,
-                    enlaceEditar,
-                    enlaceEliminar
-                );
-
-                tarjeta.append(
-                    titulo,
-                    descripcion,
-                    estado,
-                    botones
-                );
-
-                listaTareas.appendChild(tarjeta);
-            });
-
-        } catch (error) {
-            mensaje.textContent =
-                'No se pudo conectar con el servidor.';
-            console.error('Error al cargar tareas:', error);
         }
-    }
-
-    // Ejecutar la consulta al cargar la página
-    cargarTareas();
-</script>
-
+        cargarDestinos();
+    </script>
 </body>
 </html>

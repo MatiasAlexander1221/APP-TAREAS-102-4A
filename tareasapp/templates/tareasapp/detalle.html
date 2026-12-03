@@ -2,182 +2,57 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Detalle de tarea</title>
-
+    <title>BirdRoad — Detalle</title>
     <style>
-        body {
-            font-family: Arial, sans-serif;
-            background-color: #f4f4f4;
-            margin: 0;
-            padding: 30px;
-        }
-
-        .contenedor {
-            max-width: 650px;
-            margin: 30px auto;
-            padding: 30px;
-            background-color: white;
-            border-radius: 10px;
-        }
-
-        h1 {
-            text-align: center;
-            color: #333;
-        }
-
-        .campo {
-            margin: 20px 0;
-            padding: 15px;
-            background-color: #f8f9fa;
-            border-radius: 6px;
-        }
-
-        .etiqueta {
-            display: block;
-            font-weight: bold;
-            margin-bottom: 8px;
-        }
-
-        .valor {
-            overflow-wrap: anywhere;
-        }
-
-        .botones {
-            display: flex;
-            justify-content: center;
-            gap: 12px;
-            flex-wrap: wrap;
-            margin-top: 25px;
-        }
-
-        .boton {
-            display: inline-block;
-            padding: 12px 18px;
-            color: white;
-            text-decoration: none;
-            border-radius: 5px;
-        }
-
-        .volver {
-            background-color: #333;
-        }
-
-        .editar {
-            background-color: #0d6efd;
-        }
-
-        #mensaje {
-            text-align: center;
-        }
+        body { font-family: "Segoe UI", Arial, sans-serif; background: #f1f5f9; padding: 28px; }
+        .card { max-width: 620px; margin: 0 auto; background: #fff; padding: 28px; border-radius: 12px; }
+        .campo { background: #f8fafc; padding: 12px; border-radius: 8px; margin: 12px 0; }
+        .btn { display: inline-block; padding: 10px 16px; border-radius: 8px; text-decoration: none; color: #fff; margin-right: 10px; }
+        .volver { background: #334155; }
+        .editar { background: #0284c7; }
     </style>
 </head>
-
 <body>
-    <main class="contenedor">
-        <h1>📋 Detalle de tarea</h1>
-
-        <p id="mensaje">Cargando información...</p>
-
-        <section id="datosTarea" hidden>
-            <div class="campo">
-                <span class="etiqueta">ID:</span>
-                <span id="id" class="valor"></span>
-            </div>
-
-            <div class="campo">
-                <span class="etiqueta">Título:</span>
-                <span id="titulo" class="valor"></span>
-            </div>
-
-            <div class="campo">
-                <span class="etiqueta">Descripción:</span>
-                <span id="descripcion" class="valor"></span>
-            </div>
-
-            <div class="campo">
-                <span class="etiqueta">Estado:</span>
-                <span id="estado" class="valor"></span>
-            </div>
-
-            <div class="botones">
-                <a href="/tareas/" class="boton volver">
-                    Volver al listado
-                </a>
-
-                <a id="enlaceEditar" class="boton editar">
-                    Editar tarea
-                </a>
+    <main class="card">
+        <h1>Detalle</h1>
+        <p id="mensaje"></p>
+        <section id="datos" hidden>
+            <div class="campo"><strong>ID:</strong> <span id="id"></span></div>
+            <div class="campo"><strong>Nombre:</strong> <span id="nombre"></span></div>
+            <div class="campo"><strong>Ciudad / País:</strong> <span id="ciudad_pais"></span></div>
+            <div class="campo"><strong>Descripción:</strong> <span id="descripcion"></span></div>
+            <div class="campo"><strong>Precio:</strong> $<span id="precio"></span></div>
+            <div class="campo"><strong>Cupos:</strong> <span id="cupos"></span></div>
+            <div class="campo"><strong>Fecha de salida:</strong> <span id="fecha"></span></div>
+            <div class="campo"><strong>Estado:</strong> <span id="estado"></span></div>
+            <div style="margin-top:20px;">
+                <a href="/destinos/" class="btn volver">Volver</a>
+                <a id="linkEditar" class="btn editar">Editar</a>
             </div>
         </section>
     </main>
-
     <script>
-        const token = sessionStorage.getItem('token');
-
-        // Obtener el ID desde la URL /detalle/5/
-        const partesURL = window.location.pathname
-            .split('/')
-            .filter(Boolean);
-
-        const tareaId = partesURL[partesURL.length - 1];
-
-        const mensaje = document.getElementById('mensaje');
-        const datosTarea = document.getElementById('datosTarea');
-
-        async function cargarDetalle() {
-            if (!token) {
-                window.location.href = '/';
-                return;
-            }
-
-            try {
-                const respuesta = await fetch(
-                    `/api/tareas/${tareaId}/`,
-                    {
-                        method: 'GET',
-                        headers: {
-                            'Authorization': `Token ${token}`
-                        }
-                    }
-                );
-
-                if (respuesta.status === 401 ||
-                    respuesta.status === 403) {
-                    sessionStorage.removeItem('token');
-                    window.location.href = '/';
-                    return;
-                }
-
-                if (!respuesta.ok) {
-                    throw new Error(
-                        `No se pudo consultar la tarea. HTTP ${respuesta.status}`
-                    );
-                }
-
-                const tarea = await respuesta.json();
-
-                document.getElementById('id').textContent = tarea.id;
-                document.getElementById('titulo').textContent = tarea.titulo;
-                document.getElementById('descripcion').textContent =
-                    tarea.descripcion;
-
-                document.getElementById('estado').textContent =
-                    tarea.completada ? 'Completada' : 'Pendiente';
-
-                document.getElementById('enlaceEditar').href =
-                    `/editar/${tarea.id}/`;
-
-                datosTarea.hidden = false;
-                mensaje.textContent = '';
-
-            } catch (error) {
-                console.error(error);
-                mensaje.textContent = error.message;
-            }
+        const token = localStorage.getItem('access_token');
+        const id = window.location.pathname.split('/').filter(Boolean).pop();
+        async function cargar() {
+            if (!token) { window.location.href = '/'; return; }
+            const resp = await fetch(`/api/destinos/${id}/`, { headers: { 'Authorization': `Bearer ${token}` } });
+            if (resp.status === 401) { window.location.href = '/'; return; }
+            if (!resp.ok) { document.getElementById('mensaje').textContent = resp.status; return; }
+            const d = await resp.json();
+            document.getElementById('id').textContent = d.id;
+            document.getElementById('nombre').textContent = d.nombre;
+            document.getElementById('ciudad_pais').textContent = d.ciudad_pais;
+            document.getElementById('descripcion').textContent = d.descripcion;
+            document.getElementById('precio').textContent = d.precio;
+            document.getElementById('cupos').textContent = d.cupos_disponibles;
+            document.getElementById('fecha').textContent = d.fecha_salida;
+            document.getElementById('estado').textContent = d.activo ? 'Activo' : 'Inactivo';
+            document.getElementById('linkEditar').href = `/editar/${d.id}/`;
+            document.getElementById('mensaje').textContent = '';
+            document.getElementById('datos').hidden = false;
         }
-
-        cargarDetalle();
+        cargar();
     </script>
 </body>
 </html>
