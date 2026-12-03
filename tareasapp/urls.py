@@ -16,4 +16,7 @@ urlpatterns = [
 
     path("api/destinos/", views.DestinosApiView.as_view(), name="api_destinos"),
     path("api/destinos/<int:id>/", views.DestinoDetalleApiView.as_view(), name="api_destino_detalle"),
+    
+    path("api/schema/", views.openapi_schema_view, name="openapi_schema"),
+    path("api/docs/", views.swagger_ui_view, name="swagger_ui"),
 ]
